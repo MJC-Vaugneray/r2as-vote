@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\UsersRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UsersRepository::class)]
 class Users
@@ -11,23 +12,29 @@ class Users
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $mail;
+    #[Assert\NotBlank]
+    #[Assert\Email]
+    #[Assert\Length(max: 255)]
+    private ?string $mail = null;
 
     #[ORM\Column(type: 'integer')]
-    private $factor;
+    #[Assert\Range(min: 1, max: 10)]
+    private int $factor = 1;
 
     #[ORM\Column(type: 'string', length: 255, unique: true)]
-    private $uuid;
+    private ?string $uuid = null;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $name;
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 255)]
+    private ?string $name = null;
 
     #[ORM\ManyToOne(targetEntity: Events::class, inversedBy: 'users')]
     #[ORM\JoinColumn(nullable: false)]
-    private $event_id;
+    private ?Events $event_id = null;
 
     public function getId(): ?int
     {
@@ -46,7 +53,7 @@ class Users
         return $this;
     }
 
-    public function getFactor(): ?int
+    public function getFactor(): int
     {
         return $this->factor;
     }

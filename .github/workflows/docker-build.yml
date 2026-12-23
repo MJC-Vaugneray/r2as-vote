@@ -13,7 +13,39 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: r2as
+          POSTGRES_PASSWORD: r2as
+          POSTGRES_DB: r2as_vote_test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      APP_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: intl, pdo_pgsql, zip
+      - run: composer install --no-interaction --no-progress --no-scripts
+      - run: composer validate --strict --no-check-publish
+      - run: php bin/console lint:twig templates
+      - run: php bin/console lint:container
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - run: php bin/console doctrine:migrations:migrate --no-interaction
+      - run: php bin/phpunit
+      - run: composer audit
+
   build-and-push:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,7 +70,7 @@ jobs:
           tags: |
             type=ref,event=branch
             type=ref,event=pr
-            type=sha,prefix={{branch}}-
+            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'pull_request' }}
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push Docker image

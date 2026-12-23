@@ -2,135 +2,90 @@
 
 namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Attribute\Route;
-use App\Entity\Events;
 use App\Entity\Proposal;
-use App\Entity\Users;
 use App\Entity\ResponseType1;
-use App\Repository\UsersRepository;
-use App\Repository\ProposalRepository;
+use App\Entity\Users;
 use App\Repository\ResponseType1Repository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Psr\Log\LoggerInterface;
-use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\Routing\Attribute\Route;
 
 class VoteController extends AbstractController
 {
-    #[Route('/vote/{uuid}', name: 'vote')]
-    public function index(
-        string $uuid,
-        UsersRepository $usersRepository,
-        ResponseType1Repository $responseType1Repository
-    ): Response {
-        $user = $usersRepository->findOneBy(['uuid' => $uuid]);
-
-        if (!$user) {
-            throw $this->createNotFoundException('User not found');
-        }
-
-        $factor = $user->getFactor();
+    #[Route('/vote/{uuid:user}', name: 'vote', methods: ['GET'])]
+    public function index(Users $user, ResponseType1Repository $responses): Response
+    {
         $event = $user->getEventId();
-        $proposals = $event->getProposals();
-        $responsesType1 = $responseType1Repository->findBy(['user_id' => $user]);
 
-        $eventstate = $event->getState();
-        if ($eventstate == false) {
-            return $this->render('vote/deactivated_vote.html.twig', [
-                'user' => $user,
-                'uuid' => $uuid,
-                'event' => $event,
-            ]);
-        }
-        $exist[] = '0';
-        foreach ($responsesType1 as $response){
-             $exist[] = ($response->getProposalId()->getId());
+        if (!$event->getState()) {
+            return $this->render('vote/deactivated_vote.html.twig', ['user' => $user, 'event' => $event]);
         }
 
         return $this->render('vote/index.html.twig', [
             'user' => $user,
-            'uuid' => $uuid,
             'event' => $event,
-            'factor' => $factor,
-            'exist' => $exist,
-            'proposals' => $proposals,
-            'responsesType1' => $responsesType1,
+            'votedIds' => array_map(
+                static fn (ResponseType1 $r) => $r->getProposalId()->getId(),
+                $responses->findBy(['user_id' => $user])
+            ),
         ]);
     }
 
-    #[Route('/vote/{uuid}/1/{proposalid}/{status}', name: 'submitvotetype1', methods: ['POST'])]
+    #[Route('/vote/{uuid:user}/1/{proposalid}/{status}', name: 'submitvotetype1', requirements: ['proposalid' => '\d+', 'status' => 'positive|negative|abstention'], methods: ['POST'])]
     public function submitvotetype1(
         Request $request,
-        string $uuid,
-        int $proposalid,
+        Users $user,
+        #[MapEntity(id: 'proposalid')] Proposal $proposal,
         string $status,
-        UsersRepository $usersRepository,
-        ProposalRepository $proposalRepository,
-        ResponseType1Repository $responseType1Repository,
         EntityManagerInterface $entityManager,
         LoggerInterface $logger
     ): Response {
-        $token = $request->request->get('_token');
-        if (!$this->isCsrfTokenValid('vote_type1' . $uuid . '-' . $proposalid . '-' . $status, $token)) {
-            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        $tokenId = 'vote_type1' . $user->getUuid() . '-' . $proposal->getId() . '-' . $status;
+        if (!$this->isCsrfTokenValid($tokenId, $request->request->get('_token'))) {
+            throw new AccessDeniedHttpException('Invalid CSRF token.');
         }
 
-        // Simple rate limit: 1 vote action per second per user session
-        $session = $request->getSession();
-        $rateKey = 'rate.vote.' . $uuid;
-        $now = time();
-        $last = $session->get($rateKey, 0);
-        if ($now - $last < 1) {
-            $this->addFlash('error', 'Veuillez patienter une seconde avant de voter de nouveau.');
-            return $this->redirectToRoute('vote', ['uuid' => $uuid]);
-        }
-        $session->set($rateKey, $now);
-        $user = $usersRepository->findOneBy(['uuid' => $uuid]);
-        if (!$user) {
-            throw $this->createNotFoundException('User not found');
-        }
-
-        $proposal = $proposalRepository->findOneBy(['id' => $proposalid]);
-        if (!$proposal) {
+        $event = $user->getEventId();
+        if ($proposal->getEventId() !== $event) {
             throw $this->createNotFoundException('Proposal not found');
         }
 
-        $factor = $user->getFactor();
-        $event = $user->getEventId();
+        $redirect = $this->redirectToRoute('vote', ['uuid' => $user->getUuid(), '_fragment' => 'proposition-' . $proposal->getId()]);
 
-        $vote = new ResponseType1();
-        $vote->setEventId($event);
-        $vote->setUserId($user);
-        $vote->setProposalId($proposal);
-
-        if ($status == 'positive') {
-            $vote->setPositive($factor);
+        // The page may have stayed open past closing; the redirect shows the closed page.
+        if (!$event->getState()) {
+            return $redirect;
         }
 
-        if ($status == 'negative') {
-            $vote->setNegative($factor);
-        }
+        $vote = (new ResponseType1())->setEventId($event)->setUserId($user)->setProposalId($proposal);
+        match ($status) {
+            'positive' => $vote->setPositive($user->getFactor()),
+            'negative' => $vote->setNegative($user->getFactor()),
+            default => $vote->setAbstention($user->getFactor()),
+        };
 
-        if ($status == 'abstention') {
-            $vote->setAbstention($factor);
-        }
-
-        $vote_exist = $responseType1Repository->findBy(['user_id' => $user, 'proposal_id' => $proposal]);
-        if ($vote_exist) {
-            $this->addFlash('error', 'Vous avez déjà voté pour cette proposition.');
-            return $this->redirectToRoute('vote', ['uuid' => $uuid]);
-        } else {
+        try {
             $entityManager->persist($vote);
             $entityManager->flush();
-            $logger->info('vote received', [
-                'event_id' => $event->getId(),
-                'user_id' => $user->getId(),
-                'proposal_id' => $proposal->getId(),
-            ]);
-            $this->addFlash('success', 'Votre vote a été enregistré avec succès.');
+        } catch (UniqueConstraintViolationException) {
+            $this->addFlash('error', 'Vous avez déjà voté pour cette proposition.');
+
+            return $redirect;
         }
 
-        return $this->redirectToRoute('vote', ['uuid' => $uuid, 'factor' => $factor]);
+        $logger->info('vote received', [
+            'event_id' => $event->getId(),
+            'user_id' => $user->getId(),
+            'proposal_id' => $proposal->getId(),
+        ]);
+        $this->addFlash('success', 'Votre vote est enregistré.');
+
+        return $redirect;
     }
 }

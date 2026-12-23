@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Repository\ProposalRepository;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -14,8 +15,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCommand(name: 'app:events:stats', description: 'Vue d\'ensemble des events, ou statistiques détaillées d\'un event donné.')]
 class EventsStatsCommand extends Command
 {
-    public function __construct(private readonly Connection $connection)
-    {
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly ProposalRepository $proposals,
+    ) {
         parent::__construct();
     }
 
@@ -68,19 +71,7 @@ class EventsStatsCommand extends Command
             ['Taux de participation' => self::rate($votedVoters, $totalVoters)],
         );
 
-        $propositions = $this->connection->fetchAllAssociative(
-            'SELECT p.id, p.name,
-                    COALESCE(SUM(r.positive), 0) AS pour,
-                    COALESCE(SUM(r.negative), 0) AS contre,
-                    COALESCE(SUM(r.abstention), 0) AS abstention,
-                    COUNT(DISTINCT r.user_id_id) AS participants
-             FROM proposal p
-             LEFT JOIN response_type1 r ON r.proposal_id_id = p.id
-             WHERE p.event_id_id = :id
-             GROUP BY p.id, p.name
-             ORDER BY p.id',
-            ['id' => $eventId]
-        );
+        $propositions = $this->proposals->tally($eventId);
 
         if (!$propositions) {
             $io->warning('Aucune proposition pour cet event.');
@@ -90,12 +81,12 @@ class EventsStatsCommand extends Command
         $io->section('Résultats par proposition');
         $rows = [];
         foreach ($propositions as $p) {
-            $total = $p['pour'] + $p['contre'] + $p['abstention'];
+            $total = $p['positive'] + $p['negative'] + $p['abstention'];
             $rows[] = [
                 $p['id'],
                 mb_strimwidth($p['name'], 0, 50, '…'),
-                $p['pour'],
-                $p['contre'],
+                $p['positive'],
+                $p['negative'],
                 $p['abstention'],
                 $total,
                 $p['participants'],

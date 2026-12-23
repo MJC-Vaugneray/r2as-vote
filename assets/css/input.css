@@ -1,3 +1,41 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-r2as-primary;
+  }
+}
+
+@layer components {
+  /* Every page shares this width, so header, content and footer line up. */
+  .page { @apply mx-auto w-full max-w-4xl px-4 sm:px-6; }
+  .card { @apply rounded-xl border border-gray-200 bg-white; }
+  .title { @apply text-2xl font-semibold text-gray-900 text-balance break-words; }
+  .subtitle { @apply text-lg font-semibold text-gray-900; }
+  .lead { @apply mt-1 text-gray-600; }
+
+  .btn { @apply inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg border px-4 text-sm font-medium transition-colors; }
+  .btn-primary { @apply btn border-r2as-primary bg-r2as-primary text-white hover:border-r2as-secondary hover:bg-r2as-secondary; }
+  .btn-secondary { @apply btn border-gray-300 bg-white text-gray-900 hover:bg-gray-100; }
+  .btn-quiet { @apply inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100; }
+  .btn-danger { @apply btn-quiet text-red-700 hover:bg-red-50; }
+  .link { @apply text-r2as-primary underline underline-offset-2 hover:text-r2as-secondary; }
+
+  .label { @apply block text-sm font-medium text-gray-900; }
+  .input { @apply mt-2 block w-full rounded-lg border border-gray-400 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-500 aria-[invalid=true]:border-red-700; }
+  .help { @apply mt-2 text-sm text-gray-600; }
+  .error { @apply mt-2 text-sm text-red-700; }
+
+  .notice { @apply rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-800; }
+  .notice-success { @apply notice border-green-200 bg-green-50 text-green-900; }
+  .notice-warning { @apply notice border-amber-200 bg-amber-50 text-amber-900; }
+  .notice-error { @apply notice border-red-200 bg-red-50 text-red-900; }
+
+  .status { @apply inline-flex items-center gap-2 whitespace-nowrap text-sm text-gray-700 before:h-2 before:w-2 before:rounded-full before:bg-gray-400 before:content-['']; }
+  .status-on { @apply status before:bg-green-600; }
+
+  /* Proposal number: same mark on the ballot, in admin and in the results. */
+  .number { @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-r2as-primary text-sm font-semibold tabular-nums text-r2as-primary; }
+}

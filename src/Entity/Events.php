@@ -6,6 +6,7 @@ use App\Repository\EventsRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EventsRepository::class)]
 class Events
@@ -13,40 +14,45 @@ class Events
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $name;
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 255)]
+    private ?string $name = null;
 
     #[ORM\Column(type: 'string', length: 1024, nullable: true)]
-    private $description;
+    #[Assert\Length(max: 1024)]
+    private ?string $description = null;
 
     #[ORM\Column(type: 'string', length: 255, unique: true)]
-    private $uuid;
+    private ?string $uuid = null;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $mail;
+    #[Assert\NotBlank]
+    #[Assert\Email]
+    #[Assert\Length(max: 255)]
+    private ?string $mail = null;
 
     #[ORM\Column(type: 'boolean')]
-    private $state;
+    private bool $state = true;
 
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
-    #[ORM\OneToMany(targetEntity: Proposal::class, mappedBy: 'event_id', orphanRemoval: true)]
-    private $proposals;
+    /** @var Collection<int, Proposal> */
+    #[ORM\OneToMany(targetEntity: Proposal::class, mappedBy: 'event_id', fetch: 'EXTRA_LAZY', orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => 'ASC'])]
+    private Collection $proposals;
 
-    #[ORM\OneToMany(targetEntity: Users::class, mappedBy: 'event_id', orphanRemoval: true)]
-    private $users;
-
-    #[ORM\OneToMany(targetEntity: ResponseType1::class, mappedBy: 'event_id', orphanRemoval: true)]
-    private $responseType1s;
+    /** @var Collection<int, Users> */
+    #[ORM\OneToMany(targetEntity: Users::class, mappedBy: 'event_id', fetch: 'EXTRA_LAZY', orphanRemoval: true)]
+    private Collection $users;
 
     public function __construct()
     {
         $this->proposals = new ArrayCollection();
         $this->users = new ArrayCollection();
-        $this->responseType1s = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -108,7 +114,7 @@ class Events
         return $this;
     }
 
-    public function getState(): ?bool
+    public function getState(): bool
     {
         return $this->state;
     }
@@ -121,95 +127,18 @@ class Events
     }
 
     /**
-     * @return Collection|Proposal[]
+     * @return Collection<int, Proposal>
      */
     public function getProposals(): Collection
     {
         return $this->proposals;
     }
 
-    public function addProposal(Proposal $proposal): self
-    {
-        if (!$this->proposals->contains($proposal)) {
-            $this->proposals[] = $proposal;
-            $proposal->setEventId($this);
-        }
-
-        return $this;
-    }
-
-    public function removeProposal(Proposal $proposal): self
-    {
-        if ($this->proposals->contains($proposal)) {
-            $this->proposals->removeElement($proposal);
-            // set the owning side to null (unless already changed)
-            if ($proposal->getEventId() === $this) {
-                $proposal->setEventId(null);
-            }
-        }
-
-        return $this;
-    }
-
     /**
-     * @return Collection|Users[]
+     * @return Collection<int, Users>
      */
     public function getUsers(): Collection
     {
         return $this->users;
-    }
-
-    public function addUser(Users $user): self
-    {
-        if (!$this->users->contains($user)) {
-            $this->users[] = $user;
-            $user->setEventId($this);
-        }
-
-        return $this;
-    }
-
-    public function removeUser(Users $user): self
-    {
-        if ($this->users->contains($user)) {
-            $this->users->removeElement($user);
-            // set the owning side to null (unless already changed)
-            if ($user->getEventId() === $this) {
-                $user->setEventId(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection|ResponseType1[]
-     */
-    public function getResponseType1s(): Collection
-    {
-        return $this->responseType1s;
-    }
-
-    public function addResponseType1(ResponseType1 $responseType1): self
-    {
-        if (!$this->responseType1s->contains($responseType1)) {
-            $this->responseType1s[] = $responseType1;
-            $responseType1->setEventId($this);
-        }
-
-        return $this;
-    }
-
-    public function removeResponseType1(ResponseType1 $responseType1): self
-    {
-        if ($this->responseType1s->contains($responseType1)) {
-            $this->responseType1s->removeElement($responseType1);
-            // set the owning side to null (unless already changed)
-            if ($responseType1->getEventId() === $this) {
-                $responseType1->setEventId(null);
-            }
-        }
-
-        return $this;
     }
 }

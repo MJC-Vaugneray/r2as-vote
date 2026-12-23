@@ -6,33 +6,35 @@ use App\Repository\ResponseType1Repository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ResponseType1Repository::class)]
+// A voter answers a proposal only once: enforced by the database, even for concurrent requests.
+#[ORM\UniqueConstraint(name: 'uniq_vote_user_proposal', fields: ['user_id', 'proposal_id'])]
 class ResponseType1
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Events::class, inversedBy: 'responseType1s')]
+    #[ORM\ManyToOne(targetEntity: Events::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private $event_id;
+    private ?Events $event_id = null;
 
     #[ORM\ManyToOne(targetEntity: Users::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private $user_id;
+    private ?Users $user_id = null;
 
-    #[ORM\ManyToOne(targetEntity: Proposal::class, inversedBy: 'responseType1s')]
+    #[ORM\ManyToOne(targetEntity: Proposal::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private $proposal_id;
+    private ?Proposal $proposal_id = null;
 
     #[ORM\Column(type: 'integer', nullable: true)]
-    private $positive;
+    private ?int $positive = null;
 
     #[ORM\Column(type: 'integer', nullable: true)]
-    private $negative;
+    private ?int $negative = null;
 
     #[ORM\Column(type: 'integer', nullable: true)]
-    private $abstention;
+    private ?int $abstention = null;
 
     public function getId(): ?int
     {
@@ -75,12 +77,12 @@ class ResponseType1
         return $this;
     }
 
-    public function getpositive(): ?int
+    public function getPositive(): ?int
     {
         return $this->positive;
     }
 
-    public function setpositive(int $positive): self
+    public function setPositive(?int $positive): self
     {
         $this->positive = $positive;
 

@@ -7,10 +7,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @method Proposal|null find($id, $lockMode = null, $lockVersion = null)
- * @method Proposal|null findOneBy(array $criteria, array $orderBy = null)
- * @method Proposal[]    findAll()
- * @method Proposal[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @extends ServiceEntityRepository<Proposal>
  */
 class ProposalRepository extends ServiceEntityRepository
 {
@@ -19,32 +16,25 @@ class ProposalRepository extends ServiceEntityRepository
         parent::__construct($registry, Proposal::class);
     }
 
-    // /**
-    //  * @return Proposal[] Returns an array of Proposal objects
-    //  */
-    /*
-    public function findByExampleField($value)
+    /**
+     * Weighted vote count for each proposal of an event.
+     *
+     * @return list<array{id: int, name: string, positive: int, negative: int, abstention: int, participants: int}>
+     */
+    public function tally(int $eventId): array
     {
-        return $this->createQueryBuilder('p')
-            ->andWhere('p.exampleField = :val')
-            ->setParameter('val', $value)
-            ->orderBy('p.id', 'ASC')
-            ->setMaxResults(10)
-            ->getQuery()
-            ->getResult()
-        ;
+        return $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT p.id, p.name,
+                    COALESCE(SUM(r.positive), 0) AS positive,
+                    COALESCE(SUM(r.negative), 0) AS negative,
+                    COALESCE(SUM(r.abstention), 0) AS abstention,
+                    COUNT(DISTINCT r.user_id_id) AS participants
+             FROM proposal p
+             LEFT JOIN response_type1 r ON r.proposal_id_id = p.id
+             WHERE p.event_id_id = :id
+             GROUP BY p.id, p.name
+             ORDER BY p.id',
+            ['id' => $eventId]
+        );
     }
-    */
-
-    /*
-    public function findOneBySomeField($value): ?Proposal
-    {
-        return $this->createQueryBuilder('p')
-            ->andWhere('p.exampleField = :val')
-            ->setParameter('val', $value)
-            ->getQuery()
-            ->getOneOrNullResult()
-        ;
-    }
-    */
 }

@@ -3,9 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\ProposalRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ProposalRepository::class)]
 class Proposal
@@ -13,32 +12,26 @@ class Proposal
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id = null;
 
     #[ORM\Column(type: 'integer')]
-    private $type;
+    private int $type = 1;
 
     #[ORM\Column(type: 'string', length: 512)]
-    private $name;
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 512)]
+    private ?string $name = null;
 
     #[ORM\ManyToOne(targetEntity: Events::class, inversedBy: 'proposals')]
     #[ORM\JoinColumn(nullable: false)]
-    private $event_id;
-
-    #[ORM\OneToMany(targetEntity: ResponseType1::class, mappedBy: 'proposal_id', orphanRemoval: true)]
-    private $responseType1s;
-
-    public function __construct()
-    {
-        $this->responseType1s = new ArrayCollection();
-    }
+    private ?Events $event_id = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getType(): ?int
+    public function getType(): int
     {
         return $this->type;
     }
@@ -70,37 +63,6 @@ class Proposal
     public function setEventId(?Events $event_id): self
     {
         $this->event_id = $event_id;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection|ResponseType1[]
-     */
-    public function getResponseType1s(): Collection
-    {
-        return $this->responseType1s;
-    }
-
-    public function addResponseType1(ResponseType1 $responseType1): self
-    {
-        if (!$this->responseType1s->contains($responseType1)) {
-            $this->responseType1s[] = $responseType1;
-            $responseType1->setProposalId($this);
-        }
-
-        return $this;
-    }
-
-    public function removeResponseType1(ResponseType1 $responseType1): self
-    {
-        if ($this->responseType1s->contains($responseType1)) {
-            $this->responseType1s->removeElement($responseType1);
-            // set the owning side to null (unless already changed)
-            if ($responseType1->getProposalId() === $this) {
-                $responseType1->setProposalId(null);
-            }
-        }
 
         return $this;
     }

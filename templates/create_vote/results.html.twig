@@ -1,177 +1,65 @@
-{% extends 'base.html.twig' %}
+{% extends 'create_vote/_layout.html.twig' %}
+{% set tab = 'results' %}
+{% set voters = event.users|length %}
+
+{% macro percent(part, total) %}{{ (total > 0 ? part / total * 100 : 0)|round(1)|replace({ '.': ',' }) }} %{% endmacro %}
 
 {% block title %}Résultats - {{ event.name }}{% endblock %}
 
-{% block body %}
-
-<div class="max-w-6xl mx-auto">
-    <!-- Breadcrumb -->
-    <nav aria-label="Fil d’ariane" class="mb-6">
-        <a href="/param-vote/{{uuid}}" class="text-r2as-primary hover:text-r2as-secondary font-medium">
-            ← {{ event.name }}
-        </a>
-    </nav>
-
-    <!-- Header -->
-    <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900 mb-2">Résultats du vote</h1>
-                <p class="text-gray-600">Synthèse des votes pour chaque proposition</p>
-            </div>
-            <svg class="w-16 h-16 text-r2as-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-            </svg>
-        </div>
-    </div>
-
-    {% if responsesType1|length == 0 %}
-    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8 rounded">
-        <p class="text-sm text-blue-800">
-            Aucun vote n'a encore été enregistré. Les résultats apparaîtront ici dès que les votants auront commencé à voter.
-        </p>
-    </div>
-    {% endif %}
-
-    <!-- Résultats par proposition -->
-    <div class="space-y-6 mb-8">
-        {% for p in proposals %}
-        {% set positive = '0' %}
-        {% set negative = '0' %}
-        {% set abstention = '0' %}
-
-        {% for r in responsesType1 %}
-            {% if r.proposal == p.id %}
-                {% set positive = positive + r.positive %}
-                {% set negative = negative + r.negative %}
-                {% set abstention = abstention + r.abstention %}
-            {% endif %}
-        {% endfor %}
-
-        {% set total = positive + negative + abstention %}
-
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h2 class="text-xl font-bold text-gray-900 mb-4">{{ p.name }}</h2>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <!-- Pour -->
-                <div class="bg-green-50 border-l-4 border-green-500 rounded-lg p-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-medium text-green-900 mb-1">Pour</p>
-                            <p class="text-3xl font-bold text-green-700">{{ positive }}</p>
-                        </div>
-                        <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
-                        </svg>
-                    </div>
-                    {% if total > 0 %}
-                    <div class="mt-3">
-                        <div class="flex items-center justify-between text-xs text-green-700 mb-1">
-                            <span>{{ ((positive / total) * 100)|round(1) }}%</span>
-                        </div>
-                        <div class="w-full bg-green-200 rounded-full h-2">
-                            <div class="bg-green-600 h-2 rounded-full" style="width: {{ ((positive / total) * 100)|round(1) }}%"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <!-- Contre -->
-                <div class="bg-red-50 border-l-4 border-red-500 rounded-lg p-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-medium text-red-900 mb-1">Contre</p>
-                            <p class="text-3xl font-bold text-red-700">{{ negative }}</p>
-                        </div>
-                        <svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.736 3h4.018a2 2 0 01.485.06l3.76.94m-7 10v5a2 2 0 002 2h.096c.5 0 .905-.405.905-.904 0-.715.211-1.413.608-2.008L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5"/>
-                        </svg>
-                    </div>
-                    {% if total > 0 %}
-                    <div class="mt-3">
-                        <div class="flex items-center justify-between text-xs text-red-700 mb-1">
-                            <span>{{ ((negative / total) * 100)|round(1) }}%</span>
-                        </div>
-                        <div class="w-full bg-red-200 rounded-full h-2">
-                            <div class="bg-red-600 h-2 rounded-full" style="width: {{ ((negative / total) * 100)|round(1) }}%"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <!-- Abstention -->
-                <div class="bg-gray-50 border-l-4 border-gray-400 rounded-lg p-4">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-medium text-gray-900 mb-1">Abstention</p>
-                            <p class="text-3xl font-bold text-gray-700">{{ abstention }}</p>
-                        </div>
-                        <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
-                        </svg>
-                    </div>
-                    {% if total > 0 %}
-                    <div class="mt-3">
-                        <div class="flex items-center justify-between text-xs text-gray-700 mb-1">
-                            <span>{{ ((abstention / total) * 100)|round(1) }}%</span>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2">
-                            <div class="bg-gray-500 h-2 rounded-full" style="width: {{ ((abstention / total) * 100)|round(1) }}%"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="text-center text-sm text-gray-600 border-t pt-4">
-                Total des voix : <span class="font-semibold text-gray-900">{{ total }}</span>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-
-    <!-- Liste des votants -->
-    <div class="bg-white rounded-lg shadow-lg p-8">
-        <div class="mb-6">
-            <h2 class="text-2xl font-bold text-gray-900 mb-2">Participation</h2>
-            <p class="text-gray-600">Liste des votants ayant participé. Le détail de leur vote reste anonyme.</p>
-        </div>
-
-        {% set newArray = [] %}
-        {% for r in responsesType1 %}
-            {% if r.user_uuid is not null and r.user_uuid not in newArray %}
-                {% set newArray = newArray|merge([r.user_uuid]) %}
-            {% endif %}
-        {% endfor %}
-
-        {% set totalUsers = event.users|length %}
-        <div class="mb-4">
-            <p class="text-sm text-gray-600">
-                <span class="font-semibold text-gray-900">{{ newArray|length }}</span> votant{{ newArray|length > 1 ? 's' : '' }}
-                {{ newArray|length > 1 ? 'ont' : 'a' }} participé
-                {% if totalUsers > 0 %}sur {{ totalUsers }} ({{ ((newArray|length / totalUsers) * 100)|round(1) }} %){% endif %}
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {% set displayedUsers = [] %}
-            {% for r in responsesType1 %}
-                {% if r.user_uuid is not null and r.user_uuid not in displayedUsers %}
-                    <div class="flex items-center p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                        <svg class="w-5 h-5 text-blue-600 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-sm font-medium text-gray-900 truncate">{{ r.user_name ?? 'Votant supprimé' }}</p>
-                            <p class="text-xs text-gray-600 truncate">{{ r.user_mail ?? '-' }}</p>
-                        </div>
-                    </div>
-                    {% set displayedUsers = displayedUsers|merge([r.user_uuid]) %}
-                {% endif %}
-            {% endfor %}
-        </div>
-    </div>
+{% block content %}
+<div>
+    <h1 class="title">Résultats{{ event.state ? ' provisoires' }}</h1>
+    <p class="lead">
+        {% if participants is empty %}
+            Aucun vote enregistré pour le moment
+        {% else %}
+            {{ participants|length }} votant{{ participants|length > 1 ? 's' }} sur {{ voters }} {{ participants|length > 1 ? 'ont' : 'a' }} répondu ({{ _self.percent(participants|length, voters) }})
+        {% endif %}
+    </p>
 </div>
 
+{% if proposals is empty %}
+    <p class="card p-6 text-gray-600">Ce vote n'a pas encore de proposition.</p>
+{% else %}
+<ol class="card divide-y divide-gray-200">
+    {% for p in proposals %}
+        {% set total = p.positive + p.negative + p.abstention %}
+        <li class="flex gap-4 p-6 print:break-inside-avoid">
+            <span class="number" aria-hidden="true">{{ loop.index }}</span>
+            <div class="min-w-0 flex-1">
+                <h2 class="break-words pt-1 font-medium">{{ p.name }}</h2>
+                <div class="mt-4 flex h-3 gap-0.5 overflow-hidden rounded bg-gray-200" aria-hidden="true">
+                    {% for part in [[p.positive, 'bg-green-600'], [p.negative, 'bg-red-600'], [p.abstention, 'bg-gray-500']] %}
+                        {% if part[0] > 0 %}<div class="{{ part[1] }}" style="width: {{ part[0] / total * 100 }}%"></div>{% endif %}
+                    {% endfor %}
+                </div>
+                <dl class="mt-4 grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-3 sm:gap-4">
+                    {% for part in [['Pour', p.positive, 'before:bg-green-600'], ['Contre', p.negative, 'before:bg-red-600'], ['Abstention', p.abstention, 'before:bg-gray-500']] %}
+                        <div>
+                            <dt class="status {{ part[2] }}">{{ part[0] }}</dt>
+                            <dd class="mt-1 tabular-nums"><span class="text-2xl font-semibold">{{ part[1] }}</span> <span class="whitespace-nowrap text-sm text-gray-600">{{ _self.percent(part[1], total) }}</span></dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+                <p class="mt-4 text-sm text-gray-600">{{ total }} voix, {{ p.participants }} votant{{ p.participants > 1 ? 's' }}</p>
+            </div>
+        </li>
+    {% endfor %}
+</ol>
+{% endif %}
+
+{% if participants is not empty %}
+<section>
+    <h2 class="subtitle">Participants</h2>
+    <p class="lead text-sm">Qui a répondu, sans le détail des réponses</p>
+    <ul class="card mt-4 grid gap-x-6 gap-y-4 p-6 sm:grid-cols-2">
+        {% for u in participants %}
+            <li class="min-w-0">
+                <p class="truncate font-medium">{{ u.name }}</p>
+                <p class="truncate text-sm text-gray-600">{{ u.mail }}</p>
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
 {% endblock %}

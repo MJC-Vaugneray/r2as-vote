@@ -1,6 +1,5 @@
 ###> symfony/framework-bundle ###
 /.env.local
-/.env
 /.env.local.php
 /.env.*.local
 /config/secrets/prod/prod.decrypt.private.php
@@ -11,3 +10,7 @@
 
 /public/css/tailwind.css
 
+
+###> phpunit/phpunit ###
+/phpunit.xml
+###< phpunit/phpunit ###

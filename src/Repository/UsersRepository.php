@@ -2,15 +2,14 @@
 
 namespace App\Repository;
 
+use App\Entity\Events;
+use App\Entity\ResponseType1;
 use App\Entity\Users;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @method Users|null find($id, $lockMode = null, $lockVersion = null)
- * @method Users|null findOneBy(array $criteria, array $orderBy = null)
- * @method Users[]    findAll()
- * @method Users[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @extends ServiceEntityRepository<Users>
  */
 class UsersRepository extends ServiceEntityRepository
 {
@@ -19,32 +18,20 @@ class UsersRepository extends ServiceEntityRepository
         parent::__construct($registry, Users::class);
     }
 
-    // /**
-    //  * @return Users[] Returns an array of Users objects
-    //  */
-    /*
-    public function findByExampleField($value)
+    /**
+     * Voters who answered at least one proposal, in alphabetical order
+     * (voting order would help guess who voted what).
+     *
+     * @return list<Users>
+     */
+    public function findParticipants(Events $event): array
     {
         return $this->createQueryBuilder('u')
-            ->andWhere('u.exampleField = :val')
-            ->setParameter('val', $value)
-            ->orderBy('u.id', 'ASC')
-            ->setMaxResults(10)
+            ->where('u.event_id = :event')
+            ->andWhere('EXISTS (SELECT r.id FROM ' . ResponseType1::class . ' r WHERE r.user_id = u)')
+            ->setParameter('event', $event)
+            ->orderBy('u.name')->addOrderBy('u.id')
             ->getQuery()
-            ->getResult()
-        ;
+            ->getResult();
     }
-    */
-
-    /*
-    public function findOneBySomeField($value): ?Users
-    {
-        return $this->createQueryBuilder('u')
-            ->andWhere('u.exampleField = :val')
-            ->setParameter('val', $value)
-            ->getQuery()
-            ->getOneOrNullResult()
-        ;
-    }
-    */
 }

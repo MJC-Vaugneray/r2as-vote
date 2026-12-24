@@ -1,101 +1,57 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Bienvenue sur l'outil de vote de R2AS !{% endblock %}
+{% block title %}R2AS Vote - Organiser un vote en ligne sans inscription{% endblock %}
 
 {% block body %}
-
-<div class="max-w-4xl mx-auto">
-    <!-- Hero Section -->
-    <div class="text-center mb-12">
-        <h1 class="text-4xl font-bold text-gray-900 mb-4">
-            Bienvenue sur l'outil de vote de R2AS !
-        </h1>
-        <p class="text-xl text-gray-600 mb-8">
-            Un outil simple et gratuit pour organiser vos votes électroniques sans inscription
-        </p>
+<section class="grid items-center gap-8 py-4 md:grid-cols-2 md:py-8">
+    <div>
+        <h1 class="text-3xl font-semibold leading-tight text-balance sm:text-4xl">Organisez un vote en ligne, sans inscription</h1>
+        <p class="mt-4 text-lg text-gray-600">Chaque votant reçoit un lien personnel par email et répond pour, contre ou abstention. C'est gratuit.</p>
+        <a href="{{ path('create_vote') }}" class="btn-primary mt-6 h-12 px-6 text-base">Créer un vote</a>
     </div>
 
-    <!-- Features -->
-    <div class="bg-white rounded-lg shadow-lg p-8">
-        <h2 class="text-2xl font-bold text-gray-900 mb-6">Comment ça marche ?</h2>
-
-        <div class="space-y-6">
-            <!-- Step 1 -->
-            <div class="flex items-start">
-                <div class="flex-shrink-0">
-                    <div class="flex items-center justify-center h-12 w-12 rounded-full bg-r2as-primary text-white font-bold text-lg">
-                        1
-                    </div>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Créez votre vote</h3>
-                    <p class="text-gray-600">
-                        Cliquez sur <a href="/new-vote" class="text-r2as-primary hover:text-r2as-secondary underline font-semibold">Créer un vote</a>,
-                        renseignez le nom de votre vote, sa description et votre adresse email pour recevoir le lien d'administration.
-                    </p>
-                </div>
+    {# Sample ballot, purely illustrative. #}
+    <div class="card overflow-hidden" aria-hidden="true">
+        <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4 text-sm">
+            <span class="font-semibold">Assemblée générale</span>
+            <span class="text-gray-600">2 voix</span>
+        </div>
+        <div class="flex gap-4 border-b border-gray-200 p-6">
+            <span class="number">1</span>
+            <div class="flex-1">
+                <p class="flex h-8 items-center font-medium">Approuver le budget</p>
+                <p class="status-on mt-2">Vote enregistré</p>
             </div>
-
-            <!-- Step 2 -->
-            <div class="flex items-start">
-                <div class="flex-shrink-0">
-                    <div class="flex items-center justify-center h-12 w-12 rounded-full bg-r2as-primary text-white font-bold text-lg">
-                        2
-                    </div>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Ajoutez des propositions</h3>
-                    <p class="text-gray-600">
-                        Cliquez sur "Ajouter une proposition". Vos votants pourront se prononcer
-                        <span class="font-semibold text-green-600">pour</span>,
-                        <span class="font-semibold text-red-600">contre</span> ou
-                        <span class="font-semibold text-gray-600">s'abstenir</span>.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Step 3 -->
-            <div class="flex items-start">
-                <div class="flex-shrink-0">
-                    <div class="flex items-center justify-center h-12 w-12 rounded-full bg-r2as-primary text-white font-bold text-lg">
-                        3
-                    </div>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Invitez les votants</h3>
-                    <p class="text-gray-600">
-                        Ajoutez des votants en définissant la pondération du vote (nombre de voix).
-                        Chaque votant recevra un lien personnel par email.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Step 4 -->
-            <div class="flex items-start">
-                <div class="flex-shrink-0">
-                    <div class="flex items-center justify-center h-12 w-12 rounded-full bg-r2as-primary text-white font-bold text-lg">
-                        4
-                    </div>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Consultez les résultats</h3>
-                    <p class="text-gray-600">
-                        Accédez aux résultats globaux du vote. Les votes individuels restent anonymes.
-                    </p>
+        </div>
+        <div class="flex gap-4 p-6">
+            <span class="number">2</span>
+            <div class="flex-1">
+                <p class="flex h-8 items-center font-medium">Modifier les statuts</p>
+                <div class="mt-3 grid grid-cols-3 gap-2">
+                    {% for answer in ['Pour', 'Contre', 'Abstention'] %}<span class="btn border-gray-300 px-0 text-xs sm:text-sm">{{ answer }}</span>{% endfor %}
                 </div>
             </div>
         </div>
     </div>
+</section>
 
-    <!-- CTA -->
-    <div class="mt-8 text-center">
-        <a href="/new-vote" aria-label="Créer un nouveau vote" class="inline-flex items-center px-8 py-3 bg-r2as-primary hover:bg-r2as-secondary text-white font-semibold rounded-lg shadow-lg transition duration-200 transform hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-            Créer un vote
-        </a>
-    </div>
-</div>
-
+<section class="card p-6 sm:p-8">
+    <h2 class="subtitle">Comment ça marche</h2>
+    <ol class="mt-6 grid gap-6 sm:grid-cols-2">
+        {% for step in [
+            ['Créez votre vote', 'Donnez-lui un nom et indiquez votre email. Vous recevez un lien d\'administration.'],
+            ['Ajoutez les propositions', 'Les votants pourront se prononcer pour, contre ou s\'abstenir sur chacune.'],
+            ['Invitez les votants', 'Un par un ou depuis une liste, avec le nombre de voix de chacun.'],
+            ['Consultez les résultats', 'Suivez la participation et les totaux, puis clôturez le vote.'],
+        ] %}
+            <li class="flex gap-4">
+                <span class="number" aria-hidden="true">{{ loop.index }}</span>
+                <div>
+                    <h3 class="flex min-h-8 items-center font-medium">{{ step[0] }}</h3>
+                    <p class="mt-1 text-sm text-gray-600">{{ step[1] }}</p>
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+</section>
 {% endblock %}

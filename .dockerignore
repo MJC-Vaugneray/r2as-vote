@@ -8,7 +8,6 @@ var/
 vendor/
 docker-compose.yml
 docker-compose.*.yml
-docker/nginx/
 README.md
 *.bak
 *.bak.*
@@ -16,3 +15,9 @@ README.md
 .vscode/
 node_modules/
 tests/
+phpunit.dist.xml
+phpstan.dist.neon
+.env.test
+.claude/
+public/css/
+public/bundles/

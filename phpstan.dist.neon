@@ -1,0 +1,9 @@
+parameters:
+    level: 6
+    paths:
+        - src
+        - tests
+    ignoreErrors:
+        # Ids are set by Doctrine.
+        - identifier: property.unusedType
+          path: src/Entity/*

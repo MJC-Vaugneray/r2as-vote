@@ -1,133 +1,44 @@
-{% extends 'base.html.twig' %}
+{% extends 'create_vote/_layout.html.twig' %}
+{% set tab = 'list_users' %}
 
-{% block title %}Gérer les votants - {{ event.name }}{% endblock %}
+{% block title %}Votants - {{ event.name }}{% endblock %}
 
-{% block body %}
-
-<div class="max-w-5xl mx-auto">
-    <!-- Breadcrumb -->
-    <nav aria-label="Fil d’ariane" class="mb-6">
-        <a href="/param-vote/{{uuid}}" class="text-r2as-primary hover:text-r2as-secondary font-medium">
-            ← Retour à la page d'administration
-        </a>
-    </nav>
-
-    <div class="bg-white rounded-lg shadow-lg p-8">
-        <div class="mb-6">
-            <h1 class="text-3xl font-bold text-gray-900 mb-2">Gérer les votants</h1>
-            <p class="text-gray-600">Liste de tous les votants enregistrés pour cet événement.</p>
-        </div>
-
-        {% if users is not null and users|length > 0 %}
-            <div class="mb-4 flex items-center justify-between">
-                <p class="text-sm text-gray-600">
-                    <span class="font-semibold text-gray-900">{{ users|length }}</span> votant{{ users|length > 1 ? 's' : '' }} enregistré{{ users|length > 1 ? 's' : '' }}
-                </p>
-            </div>
-
-            <div class="overflow-hidden border border-gray-200 rounded-lg">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <caption class="sr-only">Liste des votants enregistrés pour {{ event.name }}</caption>
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                <span class="flex items-center">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                    </svg>
-                                    Nom
-                                </span>
-                            </th>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                <span class="flex items-center">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                                    </svg>
-                                    Email
-                                </span>
-                            </th>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                <span class="flex items-center">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
-                                    </svg>
-                                    Voix
-                                </span>
-                            </th>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Statut
-                            </th>
-                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Actions
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        {% for u in users %}
-                        <tr class="hover:bg-gray-50 transition duration-150">
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-gray-900">{{ u.name }}</div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm text-gray-600">{{ u.mail }}</div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-purple-100 text-purple-800">
-                                    {{ u.factor }} voix
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                {% if votedUserIds[u.id] is defined %}
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                        <span class="w-2 h-2 rounded-full mr-2 bg-green-500"></span>
-                                        A voté
-                                    </span>
-                                {% else %}
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
-                                        <span class="w-2 h-2 rounded-full mr-2 bg-gray-400"></span>
-                                        En attente
-                                    </span>
-                                {% endif %}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
-                                <form method="post" action="{{ path('deleteuser', { uuid: uuid, userid: u.id }) }}" class="inline" onsubmit="return confirm('Supprimer {{ u.name|e('js') }} ? Ses votes éventuels seront également supprimés.')">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_user' ~ u.id) }}"/>
-                                    <button type="submit" aria-label="Supprimer le votant {{ u.name }}" class="inline-flex items-center px-3 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition duration-150">
-                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                        </svg>
-                                        Supprimer
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="text-center py-12">
-                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                </svg>
-                <h3 class="mt-2 text-sm font-medium text-gray-900">Aucun votant</h3>
-                <p class="mt-1 text-sm text-gray-500">Commencez par ajouter des votants à votre vote.</p>
-                <div class="mt-6">
-                    <a href="/param-users/{{uuid}}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
-                        Ajouter un votant
-                    </a>
-                </div>
-            </div>
-        {% endif %}
-
-        {% if users is not null and users|length > 0 %}
-        <div class="mt-6 pt-6 border-t border-gray-200">
-            <a href="/param-vote/{{uuid}}" class="text-gray-600 hover:text-gray-900 font-medium">
-                ← Retour à la page d'administration
-            </a>
-        </div>
-        {% endif %}
+{% block content %}
+<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <h1 class="title">Votants</h1>
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ path('param_users_batch', { uuid: event.uuid }) }}" class="btn-secondary">Importer une liste</a>
+        <a href="{{ path('param_users', { uuid: event.uuid }) }}" class="btn-primary">Ajouter un votant</a>
     </div>
 </div>
 
+{{ include('create_vote/_no_proposal.html.twig') }}
+
+{% if users is empty %}
+    <p class="card p-6 text-gray-600">Aucun votant pour le moment. Ajoutez-les un par un ou importez une liste depuis un tableur.</p>
+{% else %}
+    <p class="text-sm text-gray-600">{% if participantIds is empty %}Personne n'a encore répondu{% else %}{{ participantIds|length }} votant{{ participantIds|length > 1 ? 's' }} sur {{ users|length }} {{ participantIds|length > 1 ? 'ont' : 'a' }} répondu à au moins une proposition{% endif %}</p>
+    <ul class="card divide-y divide-gray-200">
+        {% for u in users %}
+            <li class="grid grid-cols-[4rem_1fr] items-center gap-x-6 gap-y-2 px-6 py-4 sm:grid-cols-[1fr_4rem_6rem_auto]">
+                <div class="col-span-2 min-w-0 sm:col-span-1">
+                    <p class="truncate font-medium">{{ u.name }}</p>
+                    <p class="truncate text-sm text-gray-600">{{ u.mail }}</p>
+                </div>
+                <span class="text-sm tabular-nums text-gray-700 sm:text-right">{{ u.factor }} voix</span>
+                <span class="{{ u.id in participantIds ? 'status-on' : 'status' }}">{{ u.id in participantIds ? 'A voté' : 'En attente' }}</span>
+                <div class="col-span-2 -mx-3 flex sm:col-span-1 sm:ml-0">
+                    <form method="post" action="{{ path('resend_invitation', { uuid: event.uuid, userid: u.id }) }}" data-confirm="Renvoyer l'invitation à {{ u.mail }} ?">
+                        <input type="hidden" name="_token" value="{{ csrf_token('resend_invitation' ~ u.id) }}">
+                        <button type="submit" aria-label="Renvoyer l'invitation à {{ u.name }}" class="btn-quiet">Renvoyer</button>
+                    </form>
+                    <form method="post" action="{{ path('deleteuser', { uuid: event.uuid, userid: u.id }) }}" data-confirm="Supprimer {{ u.name }} ? Ses votes éventuels seront également supprimés.">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_user' ~ u.id) }}">
+                        <button type="submit" aria-label="Supprimer le votant {{ u.name }}" class="btn-danger">Supprimer</button>
+                    </form>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
 {% endblock %}

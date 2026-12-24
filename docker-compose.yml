@@ -3,17 +3,16 @@ services:
     build: .
     container_name: r2as-vote-frankenphp
     ports:
-      - "8080:80"
-      - "8443:443"
+      - "127.0.0.1:8080:80"
     volumes:
       - .:/app
       - ./Caddyfile:/etc/caddy/Caddyfile
-    env_file:
-      - .env.local
     environment:
       - APP_ENV=dev
+      # All emails end up in Mailpit (http://localhost:8025), never in real mailboxes.
+      - MAILER_DSN=smtp://mailpit:1025
+      - PUBLIC_URL=http://localhost:8080
       - DATABASE_URL=postgresql://r2as:r2as@postgres:5432/r2as_vote?serverVersion=17&charset=utf8
-      - SERVER_NAME=:80
     depends_on:
       postgres:
         condition: service_healthy
@@ -30,7 +29,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U r2as -d r2as_vote"]
       interval: 5s
@@ -38,6 +37,23 @@ services:
       retries: 10
     networks:
       - r2as-network
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - r2as-network
+
+  # Rebuilds public/css/tailwind.css whenever a template changes.
+  tailwind:
+    build:
+      context: .
+      target: css-builder
+    command: tailwindcss -c tailwind.config.js -i ./assets/css/input.css -o /public-css/tailwind.css --watch=always
+    volumes:
+      - ./templates:/app/templates:ro
+      - ./public/css:/public-css
 
 networks:
   r2as-network:

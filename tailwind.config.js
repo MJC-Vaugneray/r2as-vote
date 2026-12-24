@@ -3,6 +3,8 @@ module.exports = {
     './templates/**/*.html.twig',
     './src/**/*.php',
   ],
+  // Built from flash message types in base.html.twig.
+  safelist: ['notice-success', 'notice-warning', 'notice-error'],
   theme: {
     extend: {
       colors: {

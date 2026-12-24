@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% set message = {
+    403: ['Page expirée', 'Cette page est restée ouverte trop longtemps et rien n\'a été enregistré. Revenez en arrière, rechargez-la, puis recommencez.'],
+    404: ['Page introuvable', 'Ce lien ne correspond à aucun vote. Vérifiez que vous l\'avez copié en entier depuis l\'email. Le vote ou votre invitation ont aussi pu être supprimés.'],
+}[status_code] ?? ['Une erreur est survenue', 'Réessayez dans quelques instants. Si le problème persiste, contactez l\'organisateur du vote.'] %}
+
+{% block title %}{{ message[0] }} - R2AS Vote{% endblock %}
+
+{# No flash messages here: reading the session would fail if the database caused the error. #}
+{% block flashes %}{% endblock %}
+
+{% block body %}
+<div class="card p-6 sm:p-8">
+    <h1 class="title">{{ message[0] }}</h1>
+    <p class="lead max-w-prose">{{ message[1] }}</p>
+    <a href="{{ path('homepage') }}" class="btn-secondary mt-6">Retour à l'accueil</a>
+</div>
+{% endblock %}

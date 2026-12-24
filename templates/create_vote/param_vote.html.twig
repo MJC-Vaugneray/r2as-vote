@@ -1,138 +1,54 @@
-{% extends 'base.html.twig' %}
+{% extends 'create_vote/_layout.html.twig' %}
+{% set tab = 'param_vote' %}
+{% set proposals = event.proposals|length %}
+{% set voters = event.users|length %}
+{# Only the next step gets the primary button. #}
+{% set next = proposals == 0 ? 1 : (voters == 0 ? 2 : 3) %}
 
-{% block title %}Administration - {{ event.name }}{% endblock %}
+{% block title %}Aperçu - {{ event.name }}{% endblock %}
 
-{% block body %}
+{% block content %}
+<h1 class="sr-only">Aperçu du vote</h1>
+{% if event.description %}<p class="max-w-prose whitespace-pre-line text-gray-600">{{ event.description }}</p>{% endif %}
 
-<div class="max-w-6xl mx-auto">
-    <!-- En-tête -->
-    <div class="bg-white rounded-lg shadow-lg p-8 mb-6">
-        <div class="flex items-start justify-between">
-            <div class="flex-1">
-                <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ event.name }}</h1>
-                <p class="text-gray-600 mb-4">{{ event.description }}</p>
-
-                <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium {% if event.state %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
-                    <span class="w-2 h-2 rounded-full mr-2 {% if event.state %}bg-green-500{% else %}bg-red-500{% endif %}"></span>
-                    Vote {% if event.state %}ouvert{% else %}clos - les votants ne peuvent plus voter{% endif %}
+<ol class="card divide-y divide-gray-200">
+    {% for step in [
+        ['Propositions', proposals == 0 ? 'Ajoutez les questions soumises au vote.' : proposals ~ ' proposition' ~ (proposals > 1 ? 's') ~ ' soumise' ~ (proposals > 1 ? 's') ~ ' au vote', 'param_proposals', proposals == 0 ? 'Ajouter une proposition' : 'Gérer les propositions'],
+        ['Votants', voters == 0 ? 'Chaque votant reçoit son lien par email dès que vous l\'ajoutez.' : voters ~ ' votant' ~ (voters > 1 ? 's') ~ ' invité' ~ (voters > 1 ? 's'), 'list_users', voters == 0 ? 'Inviter les votants' : 'Gérer les votants'],
+        ['Participation', voters == 0 ? 'Les totaux s\'affichent dès le premier vote.' : participants == 0 ? 'Personne n\'a encore répondu' : participants ~ ' votant' ~ (participants > 1 ? 's') ~ ' sur ' ~ voters ~ (participants > 1 ? ' ont' : ' a') ~ ' répondu', 'results', 'Voir les résultats'],
+    ] %}
+        <li class="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
+            <div class="flex flex-1 gap-4">
+                <span class="number" aria-hidden="true">{{ loop.index }}</span>
+                <div>
+                    <h2 class="flex min-h-8 items-center font-medium">{{ step[0] }}</h2>
+                    <p class="text-sm text-gray-600">{{ step[1] }}</p>
                 </div>
             </div>
-
+            <a href="{{ path(step[2], { uuid: event.uuid }) }}" class="{{ next == loop.index ? 'btn-primary' : 'btn-secondary' }} sm:w-56">{{ step[3] }}</a>
+        </li>
+    {% endfor %}
+    <li class="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
+        <div class="flex flex-1 gap-4">
+            <span class="number" aria-hidden="true">4</span>
             <div>
-                {% if event.state %}
-                    <form method="post" action="{{ path('disablevote', { uuid: uuid }) }}" class="inline" onsubmit="return confirm('Clore le vote ? Les votants n\'ayant pas encore voté ne pourront plus le faire.');">
-                        <input type="hidden" name="_token" value="{{ csrf_token('disable_vote' ~ uuid) }}">
-                        <button type="submit" aria-label="Clore le vote {{ event.name }}" class="inline-flex items-center px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition duration-200 motion-reduce:transition-none">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
-                            Clore le vote
-                        </button>
-                    </form>
-                {% else %}
-                    <form method="post" action="{{ path('enablevote', { uuid: uuid }) }}" class="inline" onsubmit="return confirm('Rouvrir le vote ?');">
-                        <input type="hidden" name="_token" value="{{ csrf_token('enable_vote' ~ uuid) }}">
-                        <button type="submit" aria-label="Rouvrir le vote {{ event.name }}" class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition duration-200 motion-reduce:transition-none">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                            </svg>
-                            Rouvrir le vote
-                        </button>
-                    </form>
-                {% endif %}
+                <h2 class="flex min-h-8 items-center font-medium">Clôture</h2>
+                <p class="text-sm text-gray-600">{{ event.state ? 'Une fois le vote clos, plus personne ne peut répondre. Vous pourrez le rouvrir.' : 'Le vote est clos, plus personne ne peut répondre.' }}</p>
             </div>
         </div>
-    </div>
+        {% if event.state %}
+            <form method="post" action="{{ path('disablevote', { uuid: event.uuid }) }}" data-confirm="Clore le vote ? Les votants n'ayant pas encore voté ne pourront plus le faire.">
+                <input type="hidden" name="_token" value="{{ csrf_token('disable_vote' ~ event.uuid) }}">
+                <button type="submit" class="btn-secondary w-full sm:w-56">Clore le vote</button>
+            </form>
+        {% else %}
+            <form method="post" action="{{ path('enablevote', { uuid: event.uuid }) }}" data-confirm="Rouvrir le vote ?">
+                <input type="hidden" name="_token" value="{{ csrf_token('enable_vote' ~ event.uuid) }}">
+                <button type="submit" class="btn-secondary w-full sm:w-56">Rouvrir le vote</button>
+            </form>
+        {% endif %}
+    </li>
+</ol>
 
-    <!-- Actions principales -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Gestion des votants -->
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-200">
-            <div class="p-6">
-                <div class="flex items-center justify-center w-12 h-12 bg-blue-100 rounded-lg mb-4">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-semibold text-gray-900 mb-2">Ajouter un votant</h3>
-                <p class="text-gray-600 text-sm mb-4">Ajoutez un votant individuel</p>
-                <a href="/param-users/{{ uuid }}" class="block w-full text-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition duration-200 motion-reduce:transition-none">
-                    Ajouter
-                </a>
-            </div>
-        </div>
-
-        <!-- Import en masse -->
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-200">
-            <div class="p-6">
-                <div class="flex items-center justify-center w-12 h-12 bg-purple-100 rounded-lg mb-4">
-                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-semibold text-gray-900 mb-2">Import en masse</h3>
-                <p class="text-gray-600 text-sm mb-4">Importez plusieurs votants via CSV</p>
-                <a href="/param-users-batch/{{ uuid }}" class="block w-full text-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition duration-200 motion-reduce:transition-none">
-                    Importer
-                </a>
-            </div>
-        </div>
-
-        <!-- Gérer les votants -->
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-200">
-            <div class="p-6">
-                <div class="flex items-center justify-center w-12 h-12 bg-indigo-100 rounded-lg mb-4">
-                    <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-semibold text-gray-900 mb-2">Gérer les votants</h3>
-                <p class="text-gray-600 text-sm mb-4">Consultez et modifiez la liste des votants</p>
-                <a href="/list-users/{{ uuid }}" class="block w-full text-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition duration-200 motion-reduce:transition-none">
-                    Gérer
-                </a>
-            </div>
-        </div>
-
-        <!-- Ajouter une proposition -->
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-200">
-            <div class="p-6">
-                <div class="flex items-center justify-center w-12 h-12 bg-green-100 rounded-lg mb-4">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-semibold text-gray-900 mb-2">Ajouter une proposition</h3>
-                <p class="text-gray-600 text-sm mb-4">Créez une nouvelle proposition</p>
-                <a href="/param-proposals/{{ uuid }}" class="block w-full text-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition duration-200 motion-reduce:transition-none">
-                    Ajouter
-                </a>
-            </div>
-        </div>
-
-        <!-- Résultats -->
-        <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition duration-200 md:col-span-2">
-            <div class="p-6">
-                <div class="flex items-center justify-center w-12 h-12 bg-r2as-primary bg-opacity-10 rounded-lg mb-4">
-                    <svg class="w-6 h-6 text-r2as-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-semibold text-gray-900 mb-2">Consulter les résultats</h3>
-                <p class="text-gray-600 text-sm mb-4">Consultez les résultats actuels du vote</p>
-                <a href="/results/{{ uuid }}" class="block w-full text-center px-4 py-2 bg-r2as-primary hover:bg-r2as-secondary text-white font-medium rounded-lg transition duration-200 motion-reduce:transition-none">
-                    Voir les résultats
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Lien retour -->
-    <div class="mt-8 text-center">
-        <a href="/" class="text-gray-600 hover:text-gray-900 font-medium">
-            ← Retour à l'accueil
-        </a>
-    </div>
-</div>
-
+<p class="notice">Conservez l'adresse de cette page : elle donne accès à l'administration du vote et ne peut pas être renvoyée. Ne la partagez pas avec les votants.</p>
 {% endblock %}

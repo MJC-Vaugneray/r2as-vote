@@ -2,15 +2,36 @@
     auto_https off
     frankenphp
     order php_server before file_server
-    admin 0.0.0.0:2019
+    # The admin API can reconfigure the server: it must never listen on the network.
+    admin off
+    persist_config off
     servers {
         metrics
     }
 }
 
+# Prometheus metrics, also used by the base image healthcheck.
+:2019 {
+    metrics /metrics
+}
+
 :80 {
     root * /app/public
     encode zstd br gzip
+    header {
+        Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        X-Frame-Options DENY
+        X-Content-Type-Options nosniff
+        # URLs carry the access secrets (UUIDs): never leak them to other sites or index them.
+        Referrer-Policy same-origin
+        X-Robots-Tag "noindex, nofollow"
+        -Server
+        -X-Powered-By
+        defer
+    }
+    @home path /
+    header @home -X-Robots-Tag
+    # Answers without touching the database: a Postgres outage must not restart the pods.
     handle /healthz {
         respond "ok" 200
     }

@@ -4,3 +4,8 @@ framework:
             policy: 'sliding_window'
             limit: 5
             interval: '1 hour'
+        # Prevents use as a spam relay, while allowing one maximum-size CSV import (5000).
+        invite:
+            policy: 'sliding_window'
+            limit: 5000
+            interval: '1 day'

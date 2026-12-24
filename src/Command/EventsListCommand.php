@@ -17,7 +17,7 @@ class EventsListCommand extends Command
 {
     public function __construct(
         private readonly Connection $connection,
-        private readonly string $publicUrl = 'https://vote.r2as.org'
+        private readonly string $publicUrl
     ) {
         parent::__construct();
     }

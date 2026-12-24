@@ -1,0 +1,3 @@
+{% if event.proposals is empty %}
+    <p class="notice-warning">Ce vote n'a pas encore de proposition. <a href="{{ path('param_proposals', { uuid: event.uuid }) }}" class="font-medium underline underline-offset-2">Ajoutez-les d'abord</a> : les votants reçoivent leur lien dès que vous les invitez.</p>
+{% endif %}

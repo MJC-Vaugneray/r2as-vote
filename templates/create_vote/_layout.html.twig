@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{# Shared admin frame: event name, status and tabs. Pages set `tab` and fill the `content` block. #}
+
+{% block body %}
+<div>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <p class="min-w-0 break-words text-xl font-semibold">{{ event.name }}</p>
+        <span class="{{ event.state ? 'status-on' : 'status' }}">{{ event.state ? 'Vote ouvert' : 'Vote clos' }}</span>
+    </div>
+    <nav aria-label="Administration du vote" class="mt-4 flex gap-4 overflow-x-auto border-b border-gray-300 sm:gap-6 print:hidden">
+        {% for item in [
+            ['param_vote', 'Aperçu', null],
+            ['param_proposals', 'Propositions', event.proposals|length],
+            ['list_users', 'Votants', event.users|length],
+            ['results', 'Résultats', null],
+        ] %}
+            <a href="{{ path(item[0], { uuid: event.uuid }) }}"
+               {% if tab == item[0] %}aria-current="page"{% endif %}
+               class="-mb-px flex h-12 items-center gap-2 whitespace-nowrap border-b-2 text-sm font-medium transition-colors {{ tab == item[0] ? 'border-r2as-primary text-r2as-primary' : 'border-transparent text-gray-600 hover:text-gray-900' }}">
+                {{ item[1] }}{% if item[2] is not null %} <span class="hidden font-normal tabular-nums text-gray-600 sm:inline">{{ item[2] }}</span>{% endif %}
+            </a>
+        {% endfor %}
+    </nav>
+</div>
+{% block content %}{% endblock %}
+{% endblock %}

@@ -1,93 +1,43 @@
 <!DOCTYPE html>
-<html lang="fr" class="h-full">
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{% block title %}R2AS Vote - Outil de vote en ligne{% endblock %}</title>
+        <title>{% block title %}R2AS Vote{% endblock %}</title>
+        <link rel="icon" type="image/png" href="/assets/logo-r2as.png">
         <link rel="stylesheet" href="/css/tailwind.css">
-        {% block stylesheets %}{% endblock %}
-        <style>
-            /* Améliore la visibilité du focus clavier */
-            :focus-visible {
-                outline: 3px solid #2a1c69;
-                outline-offset: 2px;
-            }
-            /* Style du lien d'accès rapide */
-            .skip-link {
-                position: absolute;
-                left: 0.5rem;
-                top: -40px;
-                background: #2a1c69;
-                color: #fff;
-                padding: 0.5rem 0.75rem;
-                border-radius: 0.375rem;
-                transition: top 0.2s ease;
-                z-index: 50;
-            }
-            .skip-link:focus {
-                top: 0.5rem;
-            }
-        </style>
     </head>
-    <body class="h-full bg-gradient-to-br from-gray-50 to-gray-100">
-        <div class="min-h-full flex flex-col">
-            <a href="#contenu-principal" class="skip-link">Aller au contenu principal</a>
-            <!-- Header -->
-            <header class="bg-white shadow-sm" role="banner">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-                    <a href="/" class="inline-block">
-                        <img src="/assets/logo-r2as.png" alt="R2AS Logo" class="h-16 w-auto">
-                    </a>
-                </div>
-            </header>
+    <body class="flex min-h-screen flex-col bg-gray-50 text-gray-900 antialiased">
+        <a href="#contenu-principal" class="btn-primary sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Aller au contenu principal</a>
 
-            <!-- Flash messages -->
-            {% for type, messages in app.flashes %}
-                {% for message in messages %}
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-                        <div class="rounded-md p-4 {% if type == 'success' %}bg-green-50 text-green-800{% elseif type == 'error' %}bg-red-50 text-red-800{% else %}bg-blue-50 text-blue-800{% endif %}"
-                             {% if type == 'error' %}role="alert" aria-live="assertive"{% else %}role="status" aria-live="polite"{% endif %}>
-                            <div class="flex">
-                                <div class="flex-shrink-0">
-                                    {% if type == 'success' %}
-                                        <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                        </svg>
-                                    {% elseif type == 'error' %}
-                                        <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                                        </svg>
-                                    {% endif %}
-                                </div>
-                                <div class="ml-3">
-                                    <p class="text-sm font-medium">{{ message }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <header class="border-b border-gray-200 bg-white print:hidden">
+            <div class="page flex h-16 items-center">
+                <a href="{{ path('homepage') }}" class="flex items-center gap-3 font-semibold text-gray-900">
+                    <img src="/assets/logo-r2as.png" alt="" width="40" height="40" class="h-10 w-10">
+                    R2AS Vote
+                </a>
+            </div>
+        </header>
+
+        <main id="contenu-principal" class="page flex-1 space-y-6 py-8">
+            {% block flashes %}
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <p class="notice-{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message }}</p>
+                    {% endfor %}
                 {% endfor %}
-            {% endfor %}
+            {% endblock %}
+            {% block body %}{% endblock %}
+        </main>
 
-            <!-- Main content -->
-            <main id="contenu-principal" class="flex-1" role="main">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    {% block body %}{% endblock %}
-                </div>
-            </main>
-
-            <!-- Footer -->
-            <footer class="bg-white border-t border-gray-200 mt-auto" role="contentinfo">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                    <p class="text-center text-sm text-gray-600">
-                        <a href="/" class="text-r2as-primary hover:text-r2as-secondary font-semibold">R2AS Vote</a> -
-                        Un service gratuit fourni par <a href="http://r2as.org/" class="text-r2as-primary hover:text-r2as-secondary" rel="noopener noreferrer">R2AS</a>
-                        sans aucune garantie. <span class="font-semibold">Aucun cookie</span>.
-                        Logiciel libre, <a href="https://github.com/asso-syntac/r2as-vote" class="text-r2as-primary hover:text-r2as-secondary underline" rel="noopener noreferrer">code source et informations</a>.
-                        Hébergé par <a href="https://syntac.fr/" class="text-r2as-primary hover:text-r2as-secondary underline" rel="noopener noreferrer">Syntac</a>.
-                    </p>
-                </div>
-            </footer>
-        </div>
-        {% block javascripts %}{% endblock %}
+        <footer class="border-t border-gray-200 bg-white print:hidden">
+            <p class="page py-6 text-sm text-gray-600">
+                Service gratuit fourni par <a href="https://r2as.org/" class="link">R2AS</a>, sans garantie.
+                Aucun cookie de suivi.
+                Logiciel libre, <a href="https://github.com/asso-syntac/r2as-vote" class="link">code source</a>.
+                Hébergé par <a href="https://syntac.fr/" class="link">Syntac</a>.
+            </p>
+        </footer>
+        <script src="/js/confirm.js"></script>
     </body>
 </html>

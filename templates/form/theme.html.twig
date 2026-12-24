@@ -1,0 +1,44 @@
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+    {% set invalid = not valid and errors|length > 0 %}
+    {% set described = (help ? [id ~ '_help'] : [])|merge(invalid ? [id ~ '_error'] : []) %}
+    {% set widget_attr = {}|merge(described ? { 'aria-describedby': described|join(' ') } : {})|merge(invalid ? { 'aria-invalid': 'true' } : {}) %}
+    <div>
+        {{ form_label(form) }}
+        {{ form_widget(form, { attr: attr|merge(widget_attr) }) }}
+        {{ form_errors(form) }}
+        {{ form_help(form) }}
+    </div>
+{% endblock %}
+
+{% block form_label %}
+    <label for="{{ id }}" class="label">{{ label }}{% if not required %} <span class="font-normal text-gray-600">(facultatif)</span>{% endif %}</label>
+{% endblock %}
+
+{% block form_help %}
+    {% if help %}<p id="{{ id }}_help" class="help">{{ help }}</p>{% endif %}
+{% endblock %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <div id="{{ id }}_error" class="{{ compound and not form.parent ? 'notice-error' : 'error' }}" role="alert">
+            {% for error in errors %}<p>{{ error.message }}</p>{% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block form_widget_simple %}
+    {% if type|default('text') != 'hidden' %}{% set attr = { class: 'input' }|merge(attr) %}{% endif %}
+    {{ parent() }}
+{% endblock %}
+
+{% block textarea_widget %}
+    {% set attr = { class: 'input' }|merge(attr) %}
+    {{ parent() }}
+{% endblock %}
+
+{% block choice_widget_collapsed %}
+    {% set attr = { class: 'input' }|merge(attr) %}
+    {{ parent() }}
+{% endblock %}

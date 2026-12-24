@@ -1,39 +1,13 @@
-<!DOCTYPE html>
-<html lang="fr">
-<body style="font-family: Helvetica, Arial, sans-serif; color: #222; max-width: 600px; margin: auto;">
-    <h2 style="color: #2a1c69;">Vous êtes invité à voter</h2>
+{% extends 'emails/_layout.html.twig' %}
+{% import 'emails/_layout.html.twig' as mail %}
 
+{% block content %}
+    <h1 style="margin: 0 0 16px; font-size: 24px; line-height: 32px;">{{ event.name }}</h1>
     <p>Bonjour {{ user.name }},</p>
-
-    <p>
-        Vous êtes invité par <strong>{{ event.mail }}</strong> à participer au vote
-        <strong>« {{ event.name }} »</strong>.
-    </p>
-
-    {% if event.description %}
-        <p style="background: #f5f5f5; padding: 12px; border-left: 4px solid #2a1c69;">
-            {{ event.description|nl2br }}
-        </p>
-    {% endif %}
-
-    <p>
-        Voici votre lien de vote personnel :<br>
-        <a href="https://vote.r2as.org/vote/{{ uuid }}">https://vote.r2as.org/vote/{{ uuid }}</a>
-    </p>
-
-    <p>
-        Vous disposez de <strong>{{ user.factor }} voix</strong> sur chaque proposition.
-    </p>
-
-    <p style="background: #fff4d6; border-left: 4px solid #f0c14b; padding: 12px;">
-        <strong>Attention :</strong> votre vote est définitif. Une fois que vous aurez voté pour, contre ou abstention sur une proposition, vous ne pourrez plus modifier ce choix.
-    </p>
-
-    <p>
-        Si vous n'attendiez pas cet email, vous pouvez l'ignorer ou contacter
-        <a href="mailto:{{ event.mail }}">{{ event.mail }}</a>.
-    </p>
-
-    <p>Bonne participation,<br>L'équipe R2AS Vote</p>
-</body>
-</html>
+    <p>{{ event.mail }} vous invite à voter.</p>
+    {% if event.description %}<p style="color: #4b5563;">{{ event.description|nl2br }}</p>{% endif %}
+    {{ mail.button(public_url ~ '/vote/' ~ user.uuid, 'Ouvrir mon bulletin') }}
+    <p>Vous disposez de <strong>{{ user.factor }} voix</strong> sur chaque proposition. Chaque réponse est définitive.</p>
+    <p>Ce lien est personnel, ne le transférez pas.</p>
+    <p style="margin-bottom: 0; color: #4b5563; font-size: 14px; line-height: 20px;">Vous n'attendiez pas cet email ? Ignorez-le ou écrivez à <a href="mailto:{{ event.mail }}" style="color: #2a1c69;">{{ event.mail }}</a>.</p>
+{% endblock %}

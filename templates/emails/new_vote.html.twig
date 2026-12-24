@@ -1,29 +1,16 @@
-<!DOCTYPE html>
-<html lang="fr">
-<body style="font-family: Helvetica, Arial, sans-serif; color: #222; max-width: 600px; margin: auto;">
-    <h2 style="color: #2a1c69;">Votre vote a été créé</h2>
+{% extends 'emails/_layout.html.twig' %}
+{% import 'emails/_layout.html.twig' as mail %}
 
+{% block content %}
+    <h1 style="margin: 0 0 16px; font-size: 24px; line-height: 32px;">{{ event.name }}</h1>
     <p>Bonjour,</p>
-
-    <p>Vous venez de créer le vote <strong>« {{ event.name }} »</strong> sur R2AS Vote.</p>
-
-    <p>
-        Voici votre lien d'administration personnel :<br>
-        <a href="https://vote.r2as.org/param-vote/{{ uuid }}">https://vote.r2as.org/param-vote/{{ uuid }}</a>
-    </p>
-
-    <p style="background: #fff4d6; border-left: 4px solid #f0c14b; padding: 12px;">
-        <strong>Conservez précieusement ce lien.</strong>
-        Il ne peut pas être renvoyé et permet d'administrer votre vote (ajout de votants, propositions, consultation des résultats, ouverture/clôture).
-    </p>
-
+    <p>Votre vote est créé. Voici votre lien d'administration :</p>
+    {{ mail.button(public_url ~ '/param-vote/' ~ event.uuid, 'Administrer mon vote') }}
+    <p><strong>Conservez cet email.</strong> Le lien ne peut pas être renvoyé et donne accès à toute l'administration du vote. Ne le partagez pas avec les votants.</p>
     <p>Prochaines étapes :</p>
-    <ol>
-        <li>Ajouter les propositions sur lesquelles vos votants devront se prononcer.</li>
-        <li>Inviter les votants (un par un ou via import CSV) ; chacun recevra un lien personnel par email.</li>
-        <li>Consulter les résultats à tout moment depuis votre lien d'administration.</li>
+    <ol style="margin-bottom: 0; padding-left: 24px;">
+        <li>Ajoutez les propositions.</li>
+        <li>Invitez les votants, qui reçoivent chacun un lien personnel.</li>
+        <li>Suivez les résultats, puis clôturez le vote.</li>
     </ol>
-
-    <p>Bonne utilisation,<br>L'équipe R2AS Vote</p>
-</body>
-</html>
+{% endblock %}
